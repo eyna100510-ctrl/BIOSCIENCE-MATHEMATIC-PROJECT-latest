@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Agriculture: Oil Palm FFB Growth Rate</title>
+    <!-- Chart.js CDN for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind CSS for clean, modern Malaysian-themed styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .custom-gradient {
+            background: linear-gradient(135deg, #115e59 0%, #064e3b 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen pb-12">
+
+    <!-- Header / Banner -->
+    <header class="custom-gradient text-white py-8 px-6 shadow-md text-center">
+        <h1 class="text-3xl font-bold tracking-wide">Agro-Product Technology: Application of Derivatives</h1>
+        <p class="text-teal-200 mt-2 text-sm sm:text-base">Analyzing Oil Palm Fresh Fruit Bunch (FFB) Development via Calculus</p>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Left Column: Bioscience Scenario & Formulas -->
+        <div class="md:col-span-1 space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h2 class="text-xl font-bold text-emerald-800 mb-3 border-b pb-2">The Bioscience Problem</h2>
+                <p class="text-gray-700 text-sm leading-relaxed">
+                    In Malaysian palm oil agronomy, tracking the growth velocity of <strong>Fresh Fruit Bunches (FFB)</strong> is vital for optimizing harvest cycles and predicting oil yield. 
+                </p>
+                <p class="text-gray-700 text-sm mt-2 leading-relaxed">
+                    While a standard graph shows the <em>cumulative weight</em>, agriculture scientists use the <strong>first derivative $f'(x)$</strong> to find the precise <strong>instantaneous growth rate (kg/week)</strong>. This identifies the exact week peak growth occurs, preventing under-ripe harvesting.
+                </p>
+                <div class="mt-3 text-xs text-gray-500 italic bg-gray-50 p-2 rounded border-l-4 border-emerald-500">
+                    Data baseline adapted from: <strong>MPOB (Malaysian Palm Oil Board) Oil Palm Growth & Yield Physiology Guidelines</strong>.
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h2 class="text-xl font-bold text-emerald-800 mb-3 border-b pb-2">Mathematical Modeling</h2>
+                <p class="text-xs text-gray-600 mb-4">The bunch growth follows a Logistic Model, where $x$ represents the time in weeks ($0 \le x \le 24$):</p>
+                
+                <!-- Mathematical Formulas -->
+                <div class="space-y-4">
+                    <div class="bg-emerald-50 p-3 rounded-lg">
+                        <span class="block text-xs font-semibold text-emerald-900 uppercase tracking-wider">Bunch Weight Function $f(x)$</span>
+                        <div class="text-sm font-mono font-bold text-gray-800 mt-1">
+                            f(x) = 25 / (1 + e^(-0.3 * (x - 12)))
+                        </div>
+                        <span class="text-xs text-gray-600 block mt-1">Yields total bunch mass in kilograms (kg). Maximum capacity $L = 25$ kg.</span>
+                    </div>
+
+                    <div class="bg-teal-50 p-3 rounded-lg">
+                        <span class="block text-xs font-semibold text-teal-900 uppercase tracking-wider">Growth Rate Derivative $f'(x)$</span>
+                        <div class="text-sm font-mono font-bold text-gray-800 mt-1">
+                            f'(x) = (187.5 * e^(-0.3 * (x - 12))) / (1 + e^(-0.3 * (x - 12)))²
+                        </div>
+                        <span class="text-xs text-gray-600 block mt-1">Calculates the precise speed of growth in kg/week at week $x$.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Graph & Live Analysis -->
+        <div class="md:col-span-2 space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">FFB Growth Trajectory</h2>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 font-medium px-2.5 py-0.5 rounded-full">Interactive Graph</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">💡 <strong>Action Required:</strong> Click anywhere on the chart line or grid to run the derivative analysis for that specific growth week.</p>
+                
+                <!-- Chart Container -->
+                <div class="relative h-72 sm:h-96 w-full">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Dynamic Output Panel -->
+            <div id="outputPanel" class="bg-slate-900 text-white p-6 rounded-xl shadow-md transition-all duration-300 border-l-8 border-slate-500">
+                <div id="placeholderText" class="text-center py-4 text-slate-400">
+                    <p class="text-lg font-medium">No data point selected</p>
+                    <p class="text-xs mt-1">Click a point on the graph above to dynamically trigger the calculus engine.</p>
+                </div>
+
+                <div id="analysisResult" class="hidden space-y-4">
+                    <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2">
+                        <h3 class="text-lg font-bold text-emerald-400 tracking-wide">🔬 Dynamic Calculus Analysis</h3>
+                        <span id="resultWeek" class="text-sm font-mono bg-emerald-950 text-emerald-300 px-3 py-1 rounded-md border border-emerald-800">Week: --</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-slate-800 p-3 rounded-lg">
+                            <span class="text-xs text-slate-400 block uppercase">Accumulated FFB Mass $f(x)$</span>
+                            <span id="resultWeight" class="text-xl font-bold text-white">-- kg</span>
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-lg border border-teal-900">
+                            <span class="text-xs text-teal-400 block uppercase font-semibold">Instantaneous Rate of Change $f'(x)$</span>
+                            <span id="resultDerivative" class="text-xl font-bold text-teal-300">-- kg/week</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/50 p-4 rounded-lg border-l-4 border-teal-500">
+                        <span class="text-xs font-bold text-teal-400 uppercase tracking-widest block mb-1">Layman Explanation</span>
+                        <p id="laymanExplanation" class="text-sm text-slate-300 leading-relaxed">--</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center text-xs text-gray-400 mt-12">
+        SFP: Agro Product Technology Application Portfolio &copy; 2026
+    </footer>
+
+    <!-- Application Logic and Graph Script -->
+    <script>
+        // Generating dataset points (Weeks 0 to 24)
+        const weeks = Array.from({length: 25}, (_, i) => i);
+        
+        // Mathematical Logic Functions
+        function getWeight(x) {
+            return 25 / (1 + Math.exp(-0.3 * (x - 12)));
+        }
+
+        function getDerivative(x) {
+            const expTerm = Math.exp(-0.3 * (x - 12));
+            return (187.5 * expTerm) / Math.pow(1 + expTerm, 2);
+        }
+
+        const weightData = weeks.map(w => getWeight(w).toFixed(2));
+
+        // Chart.js Configuration
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: weeks,
+                datasets: [{
+                    label: 'FFB Weight (kg)',
+                    data: weightData,
+                    borderColor: '#059669',
+                    borderWidth: 3,
+                    backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#047857',
+                    pointHoverRadius: 8,
+                    pointHoverBackgroundColor: '#f59e0b'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Time (Weeks Past Flowering Cycle)', color: '#374151', font: { weight: 'bold' } },
+                        grid: { color: '#f3f4f6' }
+                    },
+                    y: {
+                        title: { display: true, text: 'Total Bunch Weight (kg)', color: '#374151', font: { weight: 'bold' } },
+                        grid: { color: '#f3f4f6' },
+                        suggestedMax: 28
+                    }
+                },
+                // Triggering smooth entry animations
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                },
+                // Event handling setup to listen for click inputs
+                onClick: (e) => {
+                    const points = growthChart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                    if (points.length > 0) {
+                        const index = points[0].index;
+                        const targetWeek = weeks[index];
+                        executeCalculusAnalysis(targetWeek);
+                    }
+                }
+            }
+        });
+
+        // Function that processes the calculus and shifts UI DOM states
+        function executeCalculusAnalysis(x) {
+            const weight = getWeight(x);
+            const derivative = getDerivative(x);
+            
+            // DOM extraction
+            document.getElementById('placeholderText').classList.add('hidden');
+            const panel = document.getElementById('outputPanel');
+            const resultDiv = document.getElementById('analysisResult');
+            
+            resultDiv.classList.remove('hidden');
+            
+            // Injecting updated raw calculation numbers
+            document.getElementById('resultWeek').innerText = `Week: ${x}`;
+            document.getElementById('resultWeight').innerText = `${weight.toFixed(2)} kg`;
+            document.getElementById('resultDerivative').innerText = `+${derivative.toFixed(3)} kg/week`;
+
+            // Adjust styling theme colors of output dynamically based on velocity speed thresholds
+            if(derivative > 1.5) {
+                panel.className = "bg-slate-900 text-white p-6 rounded-xl shadow-md transition-all duration-300 border-l-8 border-amber-500";
+            } else if (x > 12) {
+                panel.className = "bg-slate-900 text-white p-6 rounded-xl shadow-md transition-all duration-300 border-l-8 border-emerald-500";
+            } else {
+                panel.className = "bg-slate-900 text-white p-6 rounded-xl shadow-md transition-all duration-300 border-l-8 border-slate-500";
+            }
+
+            // Generating tailored, field-specific layman definitions depending on the value of f'(x)
+            let explanation = "";
+            if (x < 6) {
+                explanation = `At Week ${x}, the bunch is in its lag phase. It weighs ${weight.toFixed(1)} kg and grows at a tiny speed of just ${derivative.toFixed(2)} kg per week. Cell division is occurring inside, but macroscopic accumulation hasn't kicked off yet.`;
+            } else if (x >= 6 && x < 12) {
+                explanation = `Growth speed is rapidly accelerating! Right now at Week ${x}, the bunch is piling on an extra ${derivative.toFixed(2)} kg every single week. This indicates high physiological activity, calling for uninterrupted fertilizer/potassium support.`;
+            } else if (x === 12) {
+                explanation = `💥 Inflection Point Reached! Week 12 represents the peak efficiency speed of this bunch ($f''(x) = 0$). It is expanding at its absolute maximum velocity of ${derivative.toFixed(2)} kg/week. It will never grow faster than this moment.`;
+            } else if (x > 12 && x <= 18) {
+                explanation = `Even though the bunch is still getting heavier (currently ${weight.toFixed(1)} kg), the rate of change is slowing down to ${derivative.toFixed(2)} kg/week. The curve is flattening because the fruit cells are completing structural fill-up.`;
+            } else {
+                explanation = `Maturity stabilization phase. The growth speed has dropped drastically to ${derivative.toFixed(2)} kg/week. The bunch has reached almost maximum weight capacity (${weight.toFixed(1)} kg). Energy is now pivoting to oil synthesis inside the mesocarp rather than sizing up—optimal conditions for harvest planning.`;
+            }
+            
+            document.getElementById('laymanExplanation').innerText = explanation;
+        }
+    </script>
+</body>
+</html>
